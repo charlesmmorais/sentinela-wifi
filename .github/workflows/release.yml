@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Compila e publica o firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Confere a versão do firmware com a tag
+        run: |
+          v=$(grep -oP '#define VERSAO\s+"\K[^"]+' firmware/sentinela/config.h)
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "config.h tem $v, tag é $GITHUB_REF_NAME"; exit 1; }
+
+      - name: Teste do núcleo DSP
+        run: |
+          g++ -O2 -std=c++17 -Wall -Wextra -Werror -Ifirmware/sentinela test/test_dsp.cpp firmware/sentinela/csi_dsp.cpp -o test_dsp
+          ./test_dsp 0.25
+
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Instala o core ESP32
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli core list
+
+      - name: Compila
+        run: arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir build firmware/sentinela && ls -la build
+
+      - name: Prepara os arquivos
+        run: |
+          mkdir dist
+          v="$GITHUB_REF_NAME"
+          cp build/sentinela.ino.merged.bin "dist/sentinela-wifi-${v}-esp32s3-completo.bin"
+          cp build/sentinela.ino.bin        "dist/sentinela-wifi-${v}-esp32s3-app.bin"
+          (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Notas da versão
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v ver="$ver" '$0 ~ "^## \\[" ver "\\]" {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md > notas.md
+          cat >> notas.md <<'TXT'
+
+          ## Como gravar
+
+          **Pelo navegador (Chrome/Edge):** abra o [ESP Web Flasher da Espressif](https://espressif.github.io/esptool-js/), conecte a placa por USB, clique em *Connect*, escolha o arquivo `*-completo.bin` no endereço **0x0** e clique em *Program*.
+
+          **Pela linha de comando:**
+          ```bash
+          pip install esptool
+          esptool --chip esp32s3 write_flash 0x0 sentinela-wifi-*-esp32s3-completo.bin
+          ```
+
+          Depois, conecte o celular à rede **Sentinela-XXXX**, escolha seu Wi-Fi de 2,4 GHz e deixe o ambiente vazio por 30 s.
+
+          | Arquivo | Para quê |
+          |---|---|
+          | `*-completo.bin` | primeira gravação (bootloader + partições + aplicação, endereço 0x0) |
+          | `*-app.bin` | atualização só da aplicação (endereço 0x10000) |
+          | `SHA256SUMS.txt` | conferência de integridade |
+          TXT
+          sed -i 's/^          //' notas.md
+          cat notas.md
+
+      - name: Publica o Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Sentinela Wi-Fi $GITHUB_REF_NAME" --notes-file notas.md

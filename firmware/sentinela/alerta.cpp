@@ -15,6 +15,7 @@ namespace {
 struct Msg { char texto[160]; };
 QueueHandle_t fila = nullptr;
 int64_t ultimoEnvio = -1;
+char token[96] = "", chat[32] = "";
 
 void codificar(const char* in, char* out, size_t cap) {
   static const char* hex = "0123456789ABCDEF";
@@ -28,10 +29,10 @@ void codificar(const char* in, char* out, size_t cap) {
 
 void enviar(const char* texto) {
   char url[160];
-  snprintf(url, sizeof url, "https://api.telegram.org/bot%s/sendMessage", TELEGRAM_TOKEN);
+  snprintf(url, sizeof url, "https://api.telegram.org/bot%s/sendMessage", token);
   char cod[480], corpo[560];
   codificar(texto, cod, sizeof cod);
-  int n = snprintf(corpo, sizeof corpo, "chat_id=%s&text=%s", TELEGRAM_CHAT_ID, cod);
+  int n = snprintf(corpo, sizeof corpo, "chat_id=%s&text=%s", chat, cod);
 
   esp_http_client_config_t cfg = {};
   cfg.url = url;
@@ -56,9 +57,11 @@ void tarefa(void*) {
 }
 }  // namespace
 
-bool ativo() { return strlen(TELEGRAM_TOKEN) > 0 && strlen(TELEGRAM_CHAT_ID) > 0; }
+bool ativo() { return token[0] && chat[0]; }
 
-void iniciar() {
+void iniciar(const char* tk, const char* ch) {
+  strncpy(token, tk ? tk : "", sizeof token - 1);
+  strncpy(chat, ch ? ch : "", sizeof chat - 1);
   if (!ativo() || fila) return;
   fila = xQueueCreate(4, sizeof(Msg));
   xTaskCreatePinnedToCore(tarefa, "alerta", 8192, nullptr, 1, nullptr, 0);

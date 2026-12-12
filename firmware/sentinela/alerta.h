@@ -2,7 +2,7 @@
 #pragma once
 
 namespace alerta {
-void iniciar();
+void iniciar(const char* token, const char* chat);
 bool ativo();
 // Enfileira uma mensagem; respeita ALERTA_INTERVALO_S entre envios.
 void notificar(const char* texto);

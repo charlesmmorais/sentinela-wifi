@@ -7,6 +7,7 @@
   <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-um%20único%20chip-E7352C?logo=espressif&logoColor=white">
   <img alt="Arduino" src="https://img.shields.io/badge/Arduino%20core-3.x%20%7C%204.x-00878F?logo=arduino&logoColor=white">
   <img alt="PlatformIO" src="https://img.shields.io/badge/PlatformIO-pronto-F5822A?logo=platformio&logoColor=white">
+  <a href="https://github.com/charlesmmorais/sentinela-wifi/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/charlesmmorais/sentinela-wifi?label=firmware&color=3fb950"></a>
   <a href="LICENSE"><img alt="Licença" src="https://img.shields.io/badge/licença-Apache%202.0-blue"></a>
 </p>
 
@@ -17,7 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="#como-gravar">Começar</a> ·
+  <a href="https://github.com/charlesmmorais/sentinela-wifi/releases/latest">Baixar firmware</a> ·
+  <a href="#primeiro-uso">Começar</a> ·
   <a href="#como-a-presença-parada-é-detectada">Como funciona</a> ·
   <a href="#limitações">Limitações</a> ·
   <a href="#testes">Testes</a>
@@ -30,6 +32,7 @@
 - 🫁 **Vê quem está parado** — identifica a oscilação da respiração (experimental) quando ninguém se mexe.
 - 🎯 **Calibra e se adapta** — aprende o ambiente vazio em 30 s e acompanha a deriva lenta do sinal.
 - 🖥️ **Painel embarcado** — `http://sentinela.local`, HTML puro servido pela placa, funciona sem internet.
+- 📲 **Configura pelo celular** — portal próprio para escolher o Wi-Fi; firmware pronto nos [Releases](https://github.com/charlesmmorais/sentinela-wifi/releases/latest).
 - 🔔 **Alertas** — mensagem no Telegram com TLS verificado; LED RGB mostra o estado.
 - 🔒 **Privacidade por projeto** — nenhuma imagem, áudio ou dado sai da sua rede (exceto o alerta, se ativado).
 
@@ -86,31 +89,48 @@ Depois de um movimento, o estado fica em **presença** até haver 25 s de sinal 
 
 ## Como gravar
 
-### Arduino IDE
+### Jeito rápido: firmware pronto
 
-1. Instale o pacote **"esp32 by Espressif" 3.x ou 4.x** (o CI compila com a versão mais recente).
-2. Copie `firmware/sentinela/secrets.example.h` para `firmware/sentinela/secrets.h` e preencha o Wi-Fi (e o Telegram, se quiser).
-3. Abra `firmware/sentinela/sentinela.ino`, escolha **ESP32S3 Dev Module** e grave.
-4. Monitor serial a 115200 mostra o IP e uma linha de estado por segundo.
+1. Baixe `sentinela-wifi-…-esp32s3-completo.bin` na página de [Releases](https://github.com/charlesmmorais/sentinela-wifi/releases/latest).
+2. No Chrome ou Edge, abra o [ESP Web Flasher](https://espressif.github.io/esptool-js/), conecte a placa por USB, clique em **Connect**, escolha o arquivo no endereço **0x0** e clique em **Program**.
+   Pela linha de comando: `esptool --chip esp32s3 write_flash 0x0 sentinela-wifi-*-esp32s3-completo.bin`.
 
-### PlatformIO
+### Compilando
 
-```bash
-cp firmware/sentinela/secrets.example.h firmware/sentinela/secrets.h   # e edite
-pio run -t upload && pio device monitor
-```
+- **Arduino IDE:** pacote **"esp32 by Espressif" 3.x ou 4.x**, placa **ESP32S3 Dev Module**, abra `firmware/sentinela/sentinela.ino` e grave.
+- **PlatformIO:** `pio run -t upload && pio device monitor`.
 
-## Uso
+Não é preciso pôr a senha do Wi-Fi no código. Quem preferir pode copiar `firmware/sentinela/secrets.example.h` para `secrets.h`.
 
-1. Ligue a placa e **deixe o ambiente vazio por 30 s** (LED amarelo = calibrando).
-2. Abra `http://sentinela.local` (ou o IP do monitor serial).
-3. Para recalibrar, use o botão do painel.
+## Primeiro uso
 
-API: `GET /api/estado` devolve JSON com estado, nota, limiar, rpm, RSSI, quadros/s e as 52 amplitudes; `POST /api/recalibrar` reinicia a calibração.
+1. Ligue a placa. Sem Wi-Fi configurado, ela cria a rede **`Sentinela-XXXX`** (LED azul piscando).
+2. Conecte o celular nessa rede; o formulário abre sozinho (ou acesse `192.168.4.1`). Escolha a rede de **2,4 GHz**, digite a senha e, se quiser, o token e o chat do Telegram.
+3. A placa reinicia, entra na sua rede e calibra: **deixe o ambiente vazio por 30 s** (LED amarelo).
+4. Abra **`http://sentinela.local`** (ou o IP mostrado no monitor serial, 115200 baud).
+
+Para trocar de rede: botão **Trocar rede Wi-Fi** no painel, ou segure **BOOT** por 3 s ao ligar. Se a placa não conseguir entrar na rede salva em 30 s, o portal abre de novo.
+
+| LED | Estado |
+|---|---|
+| 🔵 piscando | portal de configuração |
+| 🟡 | calibrando |
+| 🟢 | ambiente vazio |
+| 🟠 | presença (alguém parado) |
+| 🔴 | movimento |
+
+### API
+
+| Rota | Descrição |
+|---|---|
+| `GET /api/estado` | estado, nota de movimento, limiar, rpm, RSSI, quadros/s e as 52 amplitudes |
+| `POST /api/recalibrar` | reinicia a calibração |
+| `POST /api/esquecer-wifi` | apaga o Wi-Fi salvo e abre o portal |
+| `GET /api/versao` | versão do firmware |
 
 ## Ajustes
 
-Em `firmware/sentinela/csi_dsp.h` (`Config`): `sensibilidade` (menor = mais sensível), `hold_s`, `calib_s`, `presenca_conf`, `presenca_ganho`. Em `config.h`: intervalo do ping, potência de transmissão e intervalo entre alertas.
+Em `firmware/sentinela/csi_dsp.h` (`Config`): `sensibilidade` (menor = mais sensível), `hold_s`, `calib_s`, `presenca_conf`, `presenca_ganho`. Em `config.h`: intervalo do ping, potência de transmissão, intervalo entre alertas e tempo até abrir o portal.
 
 ## Testes
 

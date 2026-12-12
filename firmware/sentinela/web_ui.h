@@ -28,7 +28,7 @@ h3{margin:0 0 8px;font-size:13px;color:var(--mu);font-weight:500}
 </div>
 <div class="card"><h3>Nota de movimento e limiar (últimos 60 s)</h3><canvas id="g" height="160"></canvas></div>
 <div class="card"><h3>Subportadoras ao longo do tempo (desvio da média)</h3><canvas id="w" height="160"></canvas></div>
-<div class="card"><button id="rc">Recalibrar (deixe o ambiente vazio por 30 s)</button></div>
+<div class="card row" style="gap:8px"><button id="rc">Recalibrar (deixe o ambiente vazio por 30 s)</button><button id="ew">Trocar rede Wi-Fi</button></div>
 </main><script>
 const $=id=>document.getElementById(id);
 const COR={aguardando:'--ca',calibrando:'--ca',vazio:'--ok',presenca:'--pr',movimento:'--mv'};
@@ -61,5 +61,6 @@ async function tick(){
  catch(e){$('estado').textContent='Sem conexão com a placa';$('estado').style.color=''}
  setTimeout(tick,200)}
 $('rc').onclick=()=>fetch('/api/recalibrar',{method:'POST'});
+$('ew').onclick=()=>{if(confirm('Apagar o Wi-Fi salvo? A placa reinicia e abre a rede Sentinela-XXXX para configurar.'))fetch('/api/esquecer-wifi',{method:'POST'})};
 tick();
 </script></body></html>)HTML";

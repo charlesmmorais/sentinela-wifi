@@ -5,6 +5,7 @@
   - Processamento no núcleo 1 (o Wi-Fi fica no núcleo 0): movimento + respiração (experimental).
   - Painel web servido pela placa em http://sentinela.local (sem internet, sem bibliotecas externas).
   - Alertas opcionais no Telegram com TLS verificado.
+  - Primeira vez: a placa abre a rede "Sentinela-XXXX" para configurar o Wi-Fi pelo celular.
 
   Arduino IDE: placa "ESP32S3 Dev Module", pacote "esp32 by Espressif" 3.x ou 4.x.
   PlatformIO: veja platformio.ini na raiz do repositório.
@@ -22,6 +23,7 @@
 #include "esp_wifi.h"
 #include "lwip/ip_addr.h"
 #include "ping/ping_sock.h"
+#include "provisionamento.h"
 #include "web_ui.h"
 
 using sentinela::Estado;
@@ -193,6 +195,13 @@ static void configurarWeb() {
     pedirRecalibracao = true;
     servidor.send(200, "application/json", "{\"ok\":true}");
   });
+  servidor.on("/api/esquecer-wifi", HTTP_POST, [] {
+    servidor.send(200, "application/json", "{\"ok\":true}");
+    delay(500);
+    prov::apagar();
+    ESP.restart();
+  });
+  servidor.on("/api/versao", HTTP_GET, [] { servidor.send(200, "application/json", "{\"versao\":\"" VERSAO "\"}"); });
   servidor.onNotFound([] { servidor.send(404, "text/plain", "nao encontrado"); });
   servidor.begin();
 }
@@ -202,7 +211,7 @@ void setup() {
   Serial.begin(115200);
   unsigned long t0 = millis();
   while (!Serial && millis() - t0 < 3000) delay(10);
-  Serial.println("\nSentinela Wi-Fi");
+  Serial.println("\nSentinela Wi-Fi " VERSAO);
 
   void* mem = heap_caps_malloc(sizeof(sentinela::Detector), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if (!mem) mem = heap_caps_malloc(sizeof(sentinela::Detector), MALLOC_CAP_8BIT);
@@ -217,14 +226,33 @@ void setup() {
   trava = xSemaphoreCreateMutex();
   led(Estado::Aguardando);
 
+  // BOOT pressionado ao ligar por 3 s: esquece o Wi-Fi salvo e abre o portal.
+  pinMode(PINO_BOTAO, INPUT_PULLUP);
+  if (digitalRead(PINO_BOTAO) == LOW) {
+    unsigned long tb = millis();
+    while (digitalRead(PINO_BOTAO) == LOW && millis() - tb < 3000) delay(10);
+    if (millis() - tb >= 3000) {
+      Serial.println("Botão BOOT: apagando credenciais salvas");
+      prov::apagar();
+    }
+  }
+
+  prov::Credenciais cred = prov::carregar();
+  if (cred.ssid.isEmpty()) prov::portal();
+
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(NOME_HOST);
   WiFi.setSleep(false);  // sem economia de energia: fluxo de CSI estável
   WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_SENHA);
+  WiFi.begin(cred.ssid.c_str(), cred.senha.c_str());
   WiFi.setTxPower(POTENCIA_TX);
-  Serial.printf("Conectando a '%s'", WIFI_SSID);
+  Serial.printf("Conectando a '%s'", cred.ssid.c_str());
+  unsigned long tw = millis();
   while (WiFi.status() != WL_CONNECTED) {
+    if (millis() - tw > WIFI_TIMEOUT_S * 1000UL) {
+      Serial.println("\nNão conectou: abrindo o portal de configuração");
+      prov::portal();
+    }
     delay(300);
     Serial.print(".");
   }
@@ -238,7 +266,7 @@ void setup() {
   iniciarPing();
   if (MDNS.begin(NOME_HOST)) MDNS.addService("http", "tcp", 80);
   configurarWeb();
-  alerta::iniciar();
+  alerta::iniciar(cred.tgToken.c_str(), cred.tgChat.c_str());
   Serial.printf("Painel: http://%s.local  —  calibrando: deixe o ambiente vazio por 30 s\n", NOME_HOST);
   if (alerta::ativo()) alerta::notificar("Sentinela ligada e calibrando.");
 }
