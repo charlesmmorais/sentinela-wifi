@@ -1,0 +1,5 @@
+firmware/sentinela/secrets.h
+.pio/
+build/
+.vscode/
+test/test_dsp

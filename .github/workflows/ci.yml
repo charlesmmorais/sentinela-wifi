@@ -1,0 +1,25 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  dsp:
+    name: Teste do núcleo DSP (PC)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -O2 -std=c++17 -Wall -Wextra -Werror -Ifirmware/sentinela test/test_dsp.cpp firmware/sentinela/csi_dsp.cpp -o test_dsp
+      - run: for f in 0.15 0.25 0.4; do ./test_dsp $f | tail -2; done
+
+  firmware:
+    name: Compila para ESP32-S3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+      - run: arduino-cli compile --fqbn esp32:esp32:esp32s3 --warnings default firmware/sentinela
