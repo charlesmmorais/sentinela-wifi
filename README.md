@@ -56,7 +56,7 @@ Depois de um movimento, o estado fica em **presença** até haver 25 s de sinal 
 
 ### Arduino IDE
 
-1. Instale o pacote **"esp32 by Espressif" 3.x**.
+1. Instale o pacote **"esp32 by Espressif" 3.x ou 4.x** (o CI compila com a versão mais recente).
 2. Copie `firmware/sentinela/secrets.example.h` para `firmware/sentinela/secrets.h` e preencha o Wi-Fi (e o Telegram, se quiser).
 3. Abra `firmware/sentinela/sentinela.ino`, escolha **ESP32S3 Dev Module** e grave.
 4. Monitor serial a 115200 mostra o IP e uma linha de estado por segundo.

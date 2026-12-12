@@ -6,7 +6,7 @@
   - Painel web servido pela placa em http://sentinela.local (sem internet, sem bibliotecas externas).
   - Alertas opcionais no Telegram com TLS verificado.
 
-  Arduino IDE: placa "ESP32S3 Dev Module", pacote "esp32 by Espressif" 3.x.
+  Arduino IDE: placa "ESP32S3 Dev Module", pacote "esp32 by Espressif" 3.x ou 4.x.
   PlatformIO: veja platformio.ini na raiz do repositório.
 */
 #include <ESPmDNS.h>
