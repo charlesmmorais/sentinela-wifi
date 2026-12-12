@@ -1,6 +1,10 @@
 name: Release
 
+# Publique um Release com a tag vX.Y.Z (pela página do GitHub ou pela API):
+# este workflow compila o firmware e anexa os binários e as notas do CHANGELOG.
 on:
+  release:
+    types: [published]
   push:
     tags: ['v*']
 
@@ -11,6 +15,7 @@ jobs:
   release:
     name: Compila e publica o firmware
     runs-on: ubuntu-latest
+    concurrency: release-${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,4 +79,10 @@ jobs:
       - name: Publica o Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Sentinela Wi-Fi $GITHUB_REF_NAME" --notes-file notas.md
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "Sentinela Wi-Fi $GITHUB_REF_NAME" --notes-file notas.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "Sentinela Wi-Fi $GITHUB_REF_NAME" --notes-file notas.md
+          fi
