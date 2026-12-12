@@ -97,7 +97,7 @@ Depois de um movimento, o estado fica em **presença** até haver 25 s de sinal 
 
 ### Compilando
 
-- **Arduino IDE:** pacote **"esp32 by Espressif" 3.x ou 4.x**, placa **ESP32S3 Dev Module**, abra `firmware/sentinela/sentinela.ino` e grave.
+- **Arduino IDE:** pacote **"esp32 by Espressif" 3.x ou 4.x**, placa **ESP32S3 Dev Module**, *Partition Scheme* **Huge APP (3MB No OTA)**, abra `firmware/sentinela/sentinela.ino` e grave.
 - **PlatformIO:** `pio run -t upload && pio device monitor`.
 
 Não é preciso pôr a senha do Wi-Fi no código. Quem preferir pode copiar `firmware/sentinela/secrets.example.h` para `secrets.h`.

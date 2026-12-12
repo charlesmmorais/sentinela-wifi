@@ -59,7 +59,7 @@ static void aoReceberCsi(void*, wifi_csi_info_t* info) {
   q.rssi = info->rx_ctrl.rssi;
   q.len = 128;  // LLTF: 64 subportadoras x (imag, real)
   memcpy(q.buf, info->buf, 128);
-  if (xQueueSend(filaCsi, &q, 0) != pdTRUE) descartados++;
+  if (xQueueSend(filaCsi, &q, 0) != pdTRUE) descartados = descartados + 1;
 }
 
 static void ativarCsi() {
@@ -112,7 +112,7 @@ static void led(Estado e) {
     case Estado::Presenca:   r = 20; g = 10; break;
     case Estado::Movimento:  r = 40; break;
   }
-  neopixelWrite(PINO_LED, r, g, b);
+  ledRgb(r, g, b);
 #endif
 }
 

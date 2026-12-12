@@ -34,7 +34,7 @@ jobs:
           arduino-cli core list
 
       - name: Compila
-        run: arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir build firmware/sentinela && ls -la build
+        run: arduino-cli compile --fqbn esp32:esp32:esp32s3:PartitionScheme=huge_app --output-dir build firmware/sentinela && ls -la build
 
       - name: Prepara os arquivos
         run: |
@@ -65,7 +65,7 @@ jobs:
           | Arquivo | Para quê |
           |---|---|
           | `*-completo.bin` | primeira gravação (bootloader + partições + aplicação, endereço 0x0) |
-          | `*-app.bin` | atualização só da aplicação (endereço 0x10000) |
+          | `*-app.bin` | atualização só da aplicação (endereço 0x10000, partição Huge APP) |
           | `SHA256SUMS.txt` | conferência de integridade |
           TXT
           sed -i 's/^          //' notas.md

@@ -149,7 +149,7 @@ void portal() {
     dns.processNextRequest();
     srv.handleClient();
 #ifdef PINO_LED
-    neopixelWrite(PINO_LED, 0, 0, (millis() / 500) % 2 ? 20 : 0);  // azul piscando
+    ledRgb(0, 0, (millis() / 500) % 2 ? 20 : 0);  // azul piscando
 #endif
     if (millis() - ultimoUso > 5UL * 60 * 1000) {
       Serial.println("Portal sem uso por 5 min: reiniciando para tentar o Wi-Fi salvo");

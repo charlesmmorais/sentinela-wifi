@@ -1,5 +1,6 @@
 // Sentinela Wi-Fi — configurações.
 #pragma once
+#include <Arduino.h>
 
 // Credenciais: o normal é configurar pelo portal (rede "Sentinela-XXXX") e elas ficam na NVS.
 // Opcional para quem compila: copie secrets.example.h para secrets.h (não vai para o git).
@@ -24,4 +25,14 @@
 // LED RGB da placa (GPIO48 na DevKitC-1; algumas placas usam GPIO38). Comente para desativar.
 #ifdef RGB_BUILTIN
 #define PINO_LED RGB_BUILTIN
+#endif
+
+#ifdef PINO_LED
+inline void ledRgb(uint8_t r, uint8_t g, uint8_t b) {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  rgbLedWrite(PINO_LED, r, g, b);
+#else
+  neopixelWrite(PINO_LED, r, g, b);
+#endif
+}
 #endif
