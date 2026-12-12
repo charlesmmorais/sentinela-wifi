@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111c2e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3fb950" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#3fb950" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3fb950" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3fb950" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <!-- grade sutil -->
+  <g stroke="#1f2a3d" stroke-width="1">
+    <path d="M0 60H1280M0 120H1280M0 180H1280M0 240H1280M0 300H1280"/>
+    <path d="M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360M640 0V360M720 0V360M800 0V360M880 0V360M960 0V360M1040 0V360M1120 0V360M1200 0V360"/>
+  </g>
+  <!-- radar -->
+  <g transform="translate(1010 180)">
+    <circle r="150" fill="url(#glow)"/>
+    <g fill="none" stroke="#3fb950" stroke-opacity="0.55" stroke-width="2">
+      <circle r="40"/><circle r="80"/><circle r="120"/>
+    </g>
+    <path d="M0 0 L120 0 A120 120 0 0 0 84.9 -84.9 Z" fill="url(#sweep)">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/>
+    </path>
+    <circle cx="52" cy="-38" r="7" fill="#f0b429">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="5" fill="#3fb950"/>
+  </g>
+  <!-- onda CSI -->
+  <path d="M60 292 C110 272 140 312 190 292 S270 262 320 292 S400 322 450 292 S530 252 580 292 S660 312 710 292"
+        fill="none" stroke="#58a6ff" stroke-width="3" stroke-opacity="0.8"/>
+  <!-- textos -->
+  <text x="60" y="120" fill="#e6edf3" font-size="64" font-weight="700">Sentinela Wi-Fi</text>
+  <text x="62" y="170" fill="#8b949e" font-size="26">Presença, movimento e respiração detectados pelo Wi-Fi.</text>
+  <text x="62" y="206" fill="#8b949e" font-size="26">Um único ESP32-S3. Sem câmera. Sem nuvem.</text>
+  <g font-size="18" font-weight="600">
+    <rect x="60" y="232" width="118" height="32" rx="16" fill="#3fb950" fill-opacity="0.15" stroke="#3fb950"/>
+    <text x="119" y="254" fill="#3fb950" text-anchor="middle">Vazio</text>
+    <rect x="190" y="232" width="134" height="32" rx="16" fill="#f0b429" fill-opacity="0.15" stroke="#f0b429"/>
+    <text x="257" y="254" fill="#f0b429" text-anchor="middle">Presença</text>
+    <rect x="336" y="232" width="148" height="32" rx="16" fill="#f85149" fill-opacity="0.15" stroke="#f85149"/>
+    <text x="410" y="254" fill="#f85149" text-anchor="middle">Movimento</text>
+  </g>
+</svg>

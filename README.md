@@ -1,6 +1,39 @@
-# Sentinela Wi-Fi 📡
+<p align="center">
+  <img src="docs/banner.svg" alt="Sentinela Wi-Fi — presença, movimento e respiração detectados pelo Wi-Fi" width="100%">
+</p>
 
-**Sensor de presença por Wi-Fi que roda inteiro num único ESP32-S3.** Sem câmera, sem wearable e sem computador ligado: a placa gera o próprio tráfego, lê o CSI do roteador, decide se o ambiente está vazio, com alguém parado ou com movimento, e mostra tudo num painel web servido por ela mesma.
+<p align="center">
+  <a href="https://github.com/charlesmmorais/sentinela-wifi/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/charlesmmorais/sentinela-wifi/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-um%20único%20chip-E7352C?logo=espressif&logoColor=white">
+  <img alt="Arduino" src="https://img.shields.io/badge/Arduino%20core-3.x%20%7C%204.x-00878F?logo=arduino&logoColor=white">
+  <img alt="PlatformIO" src="https://img.shields.io/badge/PlatformIO-pronto-F5822A?logo=platformio&logoColor=white">
+  <a href="LICENSE"><img alt="Licença" src="https://img.shields.io/badge/licença-Apache%202.0-blue"></a>
+</p>
+
+<p align="center">
+  <b>Transforme o Wi-Fi da sua casa num sensor de presença.</b><br>
+  Um ESP32-S3 de poucos reais lê como o seu corpo perturba o sinal do roteador e diz se o ambiente está
+  <b>vazio</b>, se há <b>alguém parado</b> ou se há <b>movimento</b> — sem câmera, sem wearable, sem nuvem e sem computador ligado.
+</p>
+
+<p align="center">
+  <a href="#como-gravar">Começar</a> ·
+  <a href="#como-a-presença-parada-é-detectada">Como funciona</a> ·
+  <a href="#limitações">Limitações</a> ·
+  <a href="#testes">Testes</a>
+</p>
+
+## Destaques
+
+- 🧠 **Tudo na placa** — a detecção roda num núcleo dedicado do ESP32-S3; o outro cuida do Wi-Fi.
+- 📶 **Gera o próprio sinal** — a placa faz ping no roteador 100×/s e lê o CSI de cada resposta.
+- 🫁 **Vê quem está parado** — identifica a oscilação da respiração (experimental) quando ninguém se mexe.
+- 🎯 **Calibra e se adapta** — aprende o ambiente vazio em 30 s e acompanha a deriva lenta do sinal.
+- 🖥️ **Painel embarcado** — `http://sentinela.local`, HTML puro servido pela placa, funciona sem internet.
+- 🔔 **Alertas** — mensagem no Telegram com TLS verificado; LED RGB mostra o estado.
+- 🔒 **Privacidade por projeto** — nenhuma imagem, áudio ou dado sai da sua rede (exceto o alerta, se ativado).
+
+## Arquitetura
 
 ```
 ESP32-S3 ──ping 100/s──► Roteador
@@ -13,7 +46,6 @@ ESP32-S3 ──ping 100/s──► Roteador
    ├─ LED RGB     → verde vazio · âmbar presença · vermelho movimento
    └─ Telegram    → alerta de movimento (opcional)
 ```
-
 ## O que há de novo
 
 Inspirado no [esp32-wifi-radar](https://github.com/Sudhakaran7/esp32-wifi-radar), mas reescrito do zero:
